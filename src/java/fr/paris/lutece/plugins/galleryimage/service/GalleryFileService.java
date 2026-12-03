@@ -41,6 +41,7 @@ import fr.paris.lutece.plugins.galleryimage.business.Image;
 import fr.paris.lutece.portal.business.file.File;
 import fr.paris.lutece.portal.service.file.FileService;
 import fr.paris.lutece.portal.service.file.FileServiceException;
+import fr.paris.lutece.portal.service.file.implementation.DefaultFileStoreServiceProviderProducer;
 import fr.paris.lutece.portal.service.util.AppLogService;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -66,13 +67,21 @@ public class GalleryFileService
     /**
      * Get the name of the provider that stores the new images
      *
-     * @return the name of the provider
+     * @return the name of the provider, never the provider of the public images
      */
     public String getStoreProviderName( )
     {
-        String strName = AppPropertiesService.getProperty( PROPERTY_FILE_STORE_PROVIDER );
+        String strName = StringUtils.trimToNull( AppPropertiesService.getProperty( PROPERTY_FILE_STORE_PROVIDER ) );
 
-        return StringUtils.isNotBlank( strName ) ? strName.trim( ) : _fileService.getFileStoreServiceProvider( ).getName( );
+        if ( DefaultFileStoreServiceProviderProducer.PUBLIC_IMAGE_PROVIDER_NAME.equals( strName ) )
+        {
+            // the files of that provider are served without any check: the images of a gallery never go there
+            AppLogService.error( "{}={} is refused, the images of a gallery are not public images: the default provider is used",
+                    PROPERTY_FILE_STORE_PROVIDER, strName );
+            strName = null;
+        }
+
+        return ( strName != null ) ? strName : _fileService.getFileStoreServiceProvider( ).getName( );
     }
 
     /**

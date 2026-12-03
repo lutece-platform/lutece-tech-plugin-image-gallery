@@ -65,6 +65,7 @@ import fr.paris.lutece.portal.util.mvc.admin.annotations.Controller;
 import fr.paris.lutece.portal.util.mvc.commons.annotations.Action;
 import fr.paris.lutece.portal.util.mvc.commons.annotations.View;
 import fr.paris.lutece.portal.web.upload.MultipartHttpServletRequest;
+import fr.paris.lutece.util.bean.BeanUtil;
 import fr.paris.lutece.util.html.HtmlTemplate;
 import fr.paris.lutece.util.url.UrlItem;
 import jakarta.enterprise.context.RequestScoped;
@@ -194,6 +195,30 @@ public class ManageImageJspBean extends MVCAdminJspBean
     }
     
     /**
+     * Populate an image with the parameters of the request. The identifier of the image, the key of its file and the provider of its file
+     * are never taken from the request: they keep the value the image had.
+     *
+     * @param image
+     *            the image
+     * @param request
+     *            the request
+     * @param locale
+     *            the locale
+     */
+    static void populateKeepingFile( Image image, HttpServletRequest request, Locale locale )
+    {
+        int nIdImage = image.getIdImage( );
+        int nIdFile = image.getIdFile( );
+        String strFileOrigin = image.getFileOrigin( );
+
+        BeanUtil.populate( image, request, locale );
+
+        image.setIdImage( nIdImage );
+        image.setIdFile( nIdFile );
+        image.setFileOrigin( strFileOrigin );
+    }
+
+    /**
      * Performs image creation
      * 
      * @param request
@@ -203,7 +228,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
     private Image createImage( HttpServletRequest request, MultipartItem fileItem )
     {
     	Image image = new Image( );
-        populate( image, request );
+        populateKeepingFile( image, request, getLocale( ) );
 
         String strImageWidth = request.getParameter( MARK_IMAGE_WIDTH );
         String strImageCroppable = request.getParameter( MARK_IMAGE_CROPPABLE );
@@ -388,7 +413,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
      */
     private Image updateImage( HttpServletRequest request, MultipartItem fileItem, Image image )
     {	
-        populate( image, request );
+        populateKeepingFile( image, request, getLocale( ) );
 
         String strImageWidth = request.getParameter( MARK_IMAGE_WIDTH );
         String strImageCroppable = request.getParameter( MARK_IMAGE_CROPPABLE );
@@ -486,7 +511,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
             {
             	_galleryFileService.delete( image );
             }
-            catch( FileServiceException e )
+            catch( FileServiceException | RuntimeException e )
             {
             	AppLogService.error( e );
             }
