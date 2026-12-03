@@ -49,15 +49,15 @@ import java.sql.Statement;
 public final class ImageDAO implements IImageDAO
 {
     // Constants
-    private static final String SQL_QUERY_SELECT = "SELECT id_image, title, description, id_file, id_gallery FROM galleryimage_image WHERE id_image = ?";
-    private static final String SQL_QUERY_INSERT = "INSERT INTO galleryimage_image ( id_image, title, description, id_file, id_gallery ) VALUES ( ?, ?, ?, ?, ? ) ";
+    private static final String SQL_QUERY_SELECT = "SELECT id_image, title, description, id_file, id_gallery, file_origin FROM galleryimage_image WHERE id_image = ?";
+    private static final String SQL_QUERY_INSERT = "INSERT INTO galleryimage_image ( id_image, title, description, id_file, id_gallery, file_origin ) VALUES ( ?, ?, ?, ?, ?, ? ) ";
     private static final String SQL_QUERY_DELETE = "DELETE FROM galleryimage_image WHERE id_image = ? ";
-    private static final String SQL_QUERY_UPDATE = "UPDATE galleryimage_image SET id_image = ?, title = ?, description = ?, id_file = ?, id_gallery = ? WHERE id_image = ?";
-    private static final String SQL_QUERY_SELECTALL = "SELECT id_image, title, description, id_file, id_gallery FROM galleryimage_image WHERE id_gallery < 1 ";
+    private static final String SQL_QUERY_UPDATE = "UPDATE galleryimage_image SET id_image = ?, title = ?, description = ?, id_file = ?, id_gallery = ?, file_origin = ? WHERE id_image = ?";
+    private static final String SQL_QUERY_SELECTALL = "SELECT id_image, title, description, id_file, id_gallery, file_origin FROM galleryimage_image WHERE id_gallery < 1 ";
     private static final String SQL_QUERY_SELECTALL_IDS = "SELECT id_image FROM galleryimage_image WHERE id_gallery < 1 ";
     private static final String SQL_QUERY_SELECTALL_IDS_BY_ID_GALLERY = "SELECT id_image FROM galleryimage_image WHERE id_gallery = ? "; 
     private static final String SQL_QUERY_SELECT_LINKED_IDS_BY_ID_GALLERY = "SELECT gi.id_image FROM galleryimage_image gi, galleryimage_gallery_image ggi WHERE gi.id_image = ggi.id_image AND ggi.id_gallery = ?";
-    private static final String SQL_QUERY_SELECT_BY_IDS = "SELECT id_image, title, description, id_file, id_gallery FROM galleryimage_image WHERE id_image IN ( ";
+    private static final String SQL_QUERY_SELECT_BY_IDS = "SELECT id_image, title, description, id_file, id_gallery, file_origin FROM galleryimage_image WHERE id_image IN ( ";
 
     /**
      * {@inheritDoc }
@@ -73,6 +73,7 @@ public final class ImageDAO implements IImageDAO
             daoUtil.setString( ++nIndex, image.getDescription( ) );
             daoUtil.setInt( ++nIndex, image.getIdFile( ) );
             daoUtil.setInt( ++nIndex, image.getIdGallery( ) );
+            daoUtil.setString( ++nIndex, image.getFileOrigin( ) );
             
             daoUtil.executeUpdate( );
             if ( daoUtil.nextGeneratedKey( ) )
@@ -104,6 +105,7 @@ public final class ImageDAO implements IImageDAO
                 image.setDescription( daoUtil.getString( ++nIndex  ) );
                 image.setIdFile( daoUtil.getInt( ++nIndex  ) );
                 image.setIdGallery( daoUtil.getInt( ++nIndex  ) );
+                image.setFileOrigin( daoUtil.getString( ++nIndex ) );
             }
 
             return image;
@@ -137,6 +139,7 @@ public final class ImageDAO implements IImageDAO
             daoUtil.setString( ++nIndex, image.getDescription( ) );
             daoUtil.setInt( ++nIndex, image.getIdFile( ) );
             daoUtil.setInt( ++nIndex, image.getIdGallery( ) );
+            daoUtil.setString( ++nIndex, image.getFileOrigin( ) );
             
             daoUtil.setInt( ++nIndex, image.getIdImage( ) );
 
@@ -166,6 +169,7 @@ public final class ImageDAO implements IImageDAO
                 image.setDescription( daoUtil.getString( ++nIndex ) );
                 image.setIdFile( daoUtil.getInt( ++nIndex ) );
                 image.setIdGallery( daoUtil.getInt( ++nIndex ) );
+                image.setFileOrigin( daoUtil.getString( ++nIndex ) );
                 
                 listImages.add( image );
             }
@@ -226,6 +230,7 @@ public final class ImageDAO implements IImageDAO
                     image.setDescription( daoUtil.getString( ++nIndex ) );
                     image.setIdFile( daoUtil.getInt( ++nIndex ) );
                     image.setIdGallery( daoUtil.getInt( ++nIndex ) );
+                    image.setFileOrigin( daoUtil.getString( ++nIndex ) );
                     
                     listImages.add( image );
                 }

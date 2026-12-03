@@ -35,12 +35,6 @@ package fr.paris.lutece.plugins.galleryimage.service;
 
 import java.util.function.BiPredicate;
 
-import org.apache.commons.lang3.StringUtils;
-
-import fr.paris.lutece.plugins.galleryimage.business.Gallery;
-import fr.paris.lutece.plugins.galleryimage.business.GalleryHome;
-import fr.paris.lutece.plugins.galleryimage.business.Image;
-import fr.paris.lutece.plugins.galleryimage.business.ImageHome;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Named;
 
@@ -62,28 +56,6 @@ public class GalleryFileChecker implements BiPredicate<String, String>
     @Override
     public boolean test( String strCodeGallery, String strFileKey )
     {
-        if ( StringUtils.isBlank( strCodeGallery ) || !StringUtils.isNumeric( strFileKey ) )
-        {
-            return false;
-        }
-
-        Gallery gallery = GalleryHome.findByCodeGallery( strCodeGallery );
-
-        if ( gallery == null )
-        {
-            return false;
-        }
-
-        for ( Integer nIdImage : ImageHome.getIdsListLinkedToGallery( gallery.getIdGallery( ) ) )
-        {
-            Image image = ImageHome.find( nIdImage );
-
-            if ( ( image != null ) && strFileKey.equals( String.valueOf( image.getIdFile( ) ) ) )
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return GalleryFileOrigin.findImage( strCodeGallery, strFileKey ) != null;
     }
 }

@@ -35,10 +35,8 @@ package fr.paris.lutece.plugins.galleryimage.business;
 
 import java.util.List;
 
+import fr.paris.lutece.plugins.galleryimage.service.GalleryFileService;
 import fr.paris.lutece.plugins.galleryimage.service.GalleryImagePlugin;
-import fr.paris.lutece.plugins.galleryimage.util.ImageUtils;
-import fr.paris.lutece.portal.service.fileimage.FileImagePublicService;
-import fr.paris.lutece.portal.service.image.ImageResource;
 import jakarta.enterprise.inject.spi.CDI;
 
 /**
@@ -134,9 +132,7 @@ public final class ImageHome
 
         if( image != null )
         {
-            FileImagePublicService.init( );
-            ImageResource imageResource =  FileImagePublicService.getInstance( ).getImageResource( image.getIdFile( ) );
-            image.setImageBase64( ImageUtils.imageBase64( imageResource ) );
+            setImageBase64( image, getFileService( ) );
         }
         return image;
     }
@@ -163,12 +159,11 @@ public final class ImageHome
     public static List<Image> getImagesListWithBinary( )
     {        
         List<Image> listImages = _dao.selectImagesList( GalleryImagePlugin.getPlugin( ) );
-        FileImagePublicService.init( );
+        GalleryFileService fileService = getFileService( );
 
         for ( Image image : listImages )
         {
-            ImageResource imageResource =  FileImagePublicService.getInstance( ).getImageResource( image.getIdFile( ) );
-            image.setImageBase64( ImageUtils.imageBase64( imageResource ) );
+            setImageBase64( image, fileService );
         }
 
         return listImages;
@@ -220,14 +215,56 @@ public final class ImageHome
     public static List<Image> getImagesByIdsWithBinary( List<Integer > listIds )
     {
         List<Image> listImages = _dao.selectImagesByIds( listIds, GalleryImagePlugin.getPlugin( ) );
-        FileImagePublicService.init( );
+        GalleryFileService fileService = getFileService( );
         
         for ( Image image : listImages )
         {
-            ImageResource imageResource =  FileImagePublicService.getInstance( ).getImageResource( image.getIdFile( ) );
-            image.setImageBase64( ImageUtils.imageBase64( imageResource ) );
+            setImageBase64( image, fileService );
         }
 
         return listImages;
+    }
+
+    /**
+     * Find the image of a gallery that has a given file
+     * 
+     * @param nIdGallery
+     *            the id of the gallery
+     * @param nIdFile
+     *            the id of the file
+     * @return the image, or null if no image linked to the gallery has this file
+     */
+    public static Image findByGalleryAndFile( int nIdGallery, int nIdFile )
+    {
+        for ( Integer nIdImage : getIdsListLinkedToGallery( nIdGallery ) )
+        {
+            Image image = find( nIdImage );
+
+            if ( ( image != null ) && ( image.getIdFile( ) == nIdFile ) )
+            {
+                return image;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Give an image its content, read through the file store provider that holds its file (not through the public images of
+     * lutece-core: the images of a gallery are not public images)
+     * 
+     * @param image
+     *            the image
+     * @param fileService
+     *            the file service of the galleries
+     */
+    private static void setImageBase64( Image image, GalleryFileService fileService )
+    {
+        image.setImageBase64( fileService.getDataUrl( image ) );
+    }
+
+    private static GalleryFileService getFileService( )
+    {
+        return CDI.current( ).select( GalleryFileService.class ).get( );
     }
 }

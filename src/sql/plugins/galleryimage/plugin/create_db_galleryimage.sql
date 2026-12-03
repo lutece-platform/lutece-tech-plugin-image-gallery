@@ -39,3 +39,11 @@ CREATE TABLE galleryimage_gallery_image (
 	id_image INT NOT NULL,
 	PRIMARY KEY (id_gallery_image)
 );
+
+-- changeset galleryimage:create_db_galleryimage-rev1.sql
+-- preconditions onFail:MARK_RAN onError:WARN
+-- precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = database() AND table_name = 'galleryimage_image' AND column_name = 'file_origin'
+--
+-- Name of the file store provider that holds the file of the image
+--
+ALTER TABLE galleryimage_image ADD COLUMN file_origin VARCHAR(255) DEFAULT NULL;

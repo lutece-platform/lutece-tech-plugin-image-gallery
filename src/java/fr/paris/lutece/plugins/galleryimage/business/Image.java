@@ -56,6 +56,7 @@ public class Image implements RBACResource
     private String _strDescription;
     private int _nIdFile;
     private int _nIdGallery;
+    private String _strFileOrigin;
     private String _strImageBase64;
 
     /**
@@ -154,6 +155,27 @@ public class Image implements RBACResource
         this._nIdGallery = nIdGallery;
     }
     
+    /**
+     * Returns the name of the file store provider that holds the file of the image
+     * 
+     * @return the name of the provider, or null for an image stored before this name was kept
+     */
+    public String getFileOrigin( )
+    {
+        return _strFileOrigin;
+    }
+
+    /**
+     * Sets the name of the file store provider that holds the file of the image
+     * 
+     * @param strFileOrigin
+     *            the name of the provider
+     */
+    public void setFileOrigin( String strFileOrigin )
+    {
+        _strFileOrigin = strFileOrigin;
+    }
+
     /**
      * @return the _strImageBase64
      */

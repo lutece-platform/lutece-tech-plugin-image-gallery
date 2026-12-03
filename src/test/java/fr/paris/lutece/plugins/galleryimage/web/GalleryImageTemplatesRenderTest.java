@@ -67,6 +67,7 @@ public class GalleryImageTemplatesRenderTest extends LuteceTestCase
         model.put( "index", 1 );
         model.put( "inputName", "attribute1" );
         model.put( "idFileSelected", "7&8" );
+        model.put( "selectedImage", "data:image/png;base64,AQID" );
 
         String strHtml = AppTemplateService.getTemplate( TEMPLATE_GALLERY_IMAGE, Locale.FRENCH, model ).getHtml( );
 
@@ -76,7 +77,9 @@ public class GalleryImageTemplatesRenderTest extends LuteceTestCase
         assertTrue( strHtml, strHtml.contains( "codeGallery: '" + CODE_GALLERY_JS + "'" ) );
         assertTrue( strHtml, strHtml.contains( "var parginator = 12;" ) );
         assertTrue( strHtml, strHtml.contains( "var index = 1;" ) );
-        assertTrue( strHtml, strHtml.contains( "&id=7%268\"" ) );
+        // the image chosen is given by the servlet, after its check: it is not a public image of lutece-core
+        assertTrue( strHtml, strHtml.contains( "src=\"data:image/png;base64,AQID\"" ) );
+        assertFalse( strHtml, strHtml.contains( "public_image_resource" ) );
         assertTrue( strHtml, strHtml.contains( "width: 1200px;" ) );
         assertFalse( strHtml, strHtml.contains( "onkeypress" ) );
     }

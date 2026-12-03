@@ -39,6 +39,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import jakarta.enterprise.inject.spi.CDI;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -50,7 +51,9 @@ import org.apache.commons.lang3.math.NumberUtils;
 import fr.paris.lutece.api.user.User;
 import fr.paris.lutece.plugins.galleryimage.business.Gallery;
 import fr.paris.lutece.plugins.galleryimage.business.GalleryHome;
+import fr.paris.lutece.plugins.galleryimage.business.Image;
 import fr.paris.lutece.plugins.galleryimage.business.ImageHome;
+import fr.paris.lutece.plugins.galleryimage.service.GalleryFileService;
 import fr.paris.lutece.portal.business.rbac.RBAC;
 import fr.paris.lutece.portal.service.admin.AdminUserService;
 import fr.paris.lutece.portal.service.rbac.RBACService;
@@ -86,6 +89,7 @@ public class GalleryImageServlet extends HttpServlet
     private static final String MARK_SHOW_NEXT_BTN = "showNextBtn";
     private static final String MARK_INPUT_NAME = "inputName";
     private static final String MARK_ID_FILE = "idFileSelected";
+    private static final String MARK_SELECTED_IMAGE = "selectedImage";
     
     // PARAMETER
     private static final String PARAMTER_CODE_GALLERY = "codeGallery";
@@ -141,6 +145,7 @@ public class GalleryImageServlet extends HttpServlet
                 model.put( MARK_LIST_IMAGES, ImageHome.getImagesByIdsWithBinary( paginator.getPageItems( ) ) );
                 model.put( MARK_INPUT_NAME, request.getParameter( PARAMTER_INPUT_NAME ) );
                 model.put( MARK_ID_FILE, request.getParameter( PARAMTER_ID_FILE ) );
+                model.put( MARK_SELECTED_IMAGE, getSelectedImageDataUrl( gallery, request.getParameter( PARAMTER_ID_FILE ) ) );
                 model.put( MARK_GALLERY_CONFIG, gallery );
                 
                 HtmlTemplate html ;
@@ -158,6 +163,28 @@ public class GalleryImageServlet extends HttpServlet
         }
     }
     
+    /**
+     * Get the image already chosen, to show it under the gallery: read through the gallery, so that only an image of this gallery is
+     * shown, and only to a user allowed to see the gallery
+     * 
+     * @param gallery
+     *            the gallery
+     * @param strIdFile
+     *            the key of the file chosen
+     * @return the image as a data URL, or an empty string if there is none
+     */
+    private static String getSelectedImageDataUrl( Gallery gallery, String strIdFile )
+    {
+        if ( !StringUtils.isNumeric( strIdFile ) )
+        {
+            return StringUtils.EMPTY;
+        }
+
+        Image image = ImageHome.findByGalleryAndFile( gallery.getIdGallery( ), NumberUtils.toInt( strIdFile, -1 ) );
+
+        return ( image != null ) ? CDI.current( ).select( GalleryFileService.class ).get( ).getDataUrl( image ) : StringUtils.EMPTY;
+    }
+
     /**
      * Get user authenticated
      * @param request

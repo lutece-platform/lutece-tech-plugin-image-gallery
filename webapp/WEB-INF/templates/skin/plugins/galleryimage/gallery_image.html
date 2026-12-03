@@ -217,7 +217,7 @@
 <div class="form-files-group" id="selected-image-group" <#if !idFileSelected?has_content>style="display:none;"</#if>>
 	<p class="form-label" id="selected-image-label">Image s&eacute;lectionn&eacute;e</p>
 	<div class="col-md-12">
-		<img id="src-selected-image" alt="" width="80" height="80" <#if idFileSelected?? && idFileSelected?has_content> src="image?resource_type=public_image_resource&id=${(idFileSelected!)?url}" </#if>>
+		<img id="src-selected-image" alt="" width="80" height="80" <#if selectedImage?? && selectedImage?has_content> src="${selectedImage}" </#if>>
 		<button type="button" class="btn btn-danger btn-sm" id="delete-selected-image" aria-describedby="selected-image-label">D&eacute;s&eacute;lectionner</button>
 	</div>
 </div>

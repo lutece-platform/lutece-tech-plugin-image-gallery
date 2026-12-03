@@ -45,14 +45,13 @@ import org.apache.commons.lang3.math.NumberUtils;
 import fr.paris.lutece.api.user.User;
 import fr.paris.lutece.plugins.galleryimage.business.GalleryImageHome;
 import fr.paris.lutece.plugins.galleryimage.business.Image;
+import fr.paris.lutece.plugins.galleryimage.service.GalleryFileService;
 import fr.paris.lutece.plugins.galleryimage.service.IImageService;
 import fr.paris.lutece.plugins.galleryimage.util.ImageUtils;
 import fr.paris.lutece.portal.business.file.File;
 import fr.paris.lutece.portal.business.physicalfile.PhysicalFile;
 import fr.paris.lutece.portal.business.rbac.RBAC;
-import fr.paris.lutece.portal.service.file.FileService;
 import fr.paris.lutece.portal.service.file.FileServiceException;
-import fr.paris.lutece.portal.service.file.IFileStoreServiceProvider;
 import fr.paris.lutece.portal.service.message.AdminMessage;
 import fr.paris.lutece.portal.service.message.AdminMessageService;
 import fr.paris.lutece.portal.service.rbac.RBACService;
@@ -123,11 +122,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
     private IImageService _imageService;
     
     @Inject
-    private FileService _fileService;
-    
-    @Inject
-	@Named( "defaultDatabaseFileStoreProvider" )
-	private IFileStoreServiceProvider _fileStoreService;
+    private GalleryFileService _galleryFileService;
 
     @Inject
     private SecurityTokenService _securityTokenService;
@@ -216,7 +211,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
         try( ByteArrayOutputStream imageOutputStream = getImageOutputStream( fileItem.get( ), strImageCroppable, strImageWidth ) )
         {
         	File file = getFile( fileItem.getName( ), fileItem.getContentType( ), imageOutputStream.toByteArray( ) );
-        	image.setIdFile( Integer.parseInt( _fileStoreService.storeFile( file ) ) );
+        	_galleryFileService.store( image, file );
                     
         	image = _imageService.create( image );                	  
         }
@@ -412,20 +407,13 @@ public class ManageImageJspBean extends MVCAdminJspBean
         {
         	if( isValidCroppingActionPerformed( strImageCroppable, strImageWidth ) )
             {
-        		try
+        		File currentFile = _galleryFileService.load( image );
+        		if( currentFile != null && currentFile.getPhysicalFile( ) != null )
         		{
-        			File currentFile = _fileService.getFileStoreServiceProvider( ).getFile( String.valueOf( image.getIdFile( ) ) );
-        			if( currentFile != null && currentFile.getPhysicalFile( ) != null )
-            		{        				
-            			fileName = currentFile.getTitle( );
-            			fileMimeType = currentFile.getMimeType( );
-            			fileImageContent = currentFile.getPhysicalFile( ).getValue( );
-            		}
+        			fileName = currentFile.getTitle( );
+        			fileMimeType = currentFile.getMimeType( );
+        			fileImageContent = currentFile.getPhysicalFile( ).getValue( );
         		}
-        		catch( FileServiceException e )
-                {
-                	AppLogService.error( e );
-                }        		
             }
         	else
         	{
@@ -437,10 +425,11 @@ public class ManageImageJspBean extends MVCAdminJspBean
         {
         	try( ByteArrayOutputStream imageOutputStream = getImageOutputStream( fileImageContent, strImageCroppable, strImageWidth ) )
         	{
-        		_fileService.getFileStoreServiceProvider( ).delete( String.valueOf( image.getIdFile( ) ) );
+        		// the former file is removed through the provider that holds it; the new one gives the image its key and its provider
+        		_galleryFileService.delete( image );
             	
                 File file = getFile( fileName, fileMimeType, imageOutputStream.toByteArray( ) );                       
-                image.setIdFile( Integer.parseInt( _fileStoreService.storeFile( file ) ) );
+                _galleryFileService.store( image, file );
         	}
         	catch( FileServiceException | IOException e )
             {
@@ -495,7 +484,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
         {
             try
             {
-            	_fileService.getFileStoreServiceProvider( ).delete( String.valueOf( image.getIdFile( ) ) );
+            	_galleryFileService.delete( image );
             }
             catch( FileServiceException e )
             {
