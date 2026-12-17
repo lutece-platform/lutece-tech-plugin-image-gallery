@@ -34,8 +34,13 @@
 package fr.paris.lutece.plugins.galleryimage.service;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
@@ -49,6 +54,7 @@ import fr.paris.lutece.portal.business.right.Right;
 import fr.paris.lutece.portal.business.right.RightHome;
 import fr.paris.lutece.portal.business.user.AdminUserHome;
 import fr.paris.lutece.test.LuteceTestCase;
+import fr.paris.lutece.util.sql.DAOUtil;
 
 /**
  * The rights declared by galleryimage.xml are installed by the SQL scripts and given to the administrator
@@ -57,6 +63,9 @@ public class GalleryImageRightsTest extends LuteceTestCase
 {
     private static final String DESCRIPTOR = "webapp/WEB-INF/plugins/galleryimage.xml";
     private static final int ID_ADMIN = 1;
+    private static final String UPGRADE_SCRIPT = "src/sql/plugins/galleryimage/upgrade/update_db_galleryimage-2.0.0-2.1.0.sql";
+    private static final String CHANGESET_RIGHT_PLUGIN_NAME = "galleryimage:update_db_galleryimage-2.0.0-2.1.0.sql-right-plugin-name";
+    private static final String FORMER_PLUGIN_NAME = "plugin-galleryimage";
 
     /**
      * Each right of the descriptor exists in the database with its level and the administrator has it
@@ -74,6 +83,52 @@ public class GalleryImageRightsTest extends LuteceTestCase
             assertEquals( "level of the right " + entry.getKey( ), entry.getValue( ).intValue( ), installed.getLevel( ) );
             assertTrue( "right " + entry.getKey( ) + " of the administrator",
                     AdminUserHome.getRightsListForUser( ID_ADMIN ).containsKey( entry.getKey( ) ) );
+        }
+    }
+
+    /**
+     * Each right of the descriptor is installed with the name of the plugin : the back office menu hides the features
+     * whose plugin is not deployed (LUT-36160)
+     */
+    @Test
+    public void testDescriptorRightsAreInstalledWithThePluginName( ) throws Exception
+    {
+        String strPluginName = readDescriptorPluginName( );
+
+        for ( String strRight : readDescriptorRights( ).keySet( ) )
+        {
+            assertEquals( strPluginName, RightHome.findByPrimaryKey( strRight ).getPluginName( ), "plugin of the right " + strRight );
+        }
+    }
+
+    /**
+     * The upgrade script gives the name of the plugin to a right installed with the former name, and only to it
+     */
+    @Test
+    public void testUpgradeScriptFixesThePluginNameOfTheRight( ) throws Exception
+    {
+        String strPluginName = readDescriptorPluginName( );
+        String strSql = readChangeset( UPGRADE_SCRIPT, CHANGESET_RIGHT_PLUGIN_NAME );
+
+        try
+        {
+            for ( String strRight : readDescriptorRights( ).keySet( ) )
+            {
+                setRightPluginName( strRight, FORMER_PLUGIN_NAME );
+            }
+            execute( strSql );
+            for ( String strRight : readDescriptorRights( ).keySet( ) )
+            {
+                assertEquals( strPluginName, RightHome.findByPrimaryKey( strRight ).getPluginName( ),
+                        "plugin of the right " + strRight + " after the upgrade" );
+            }
+        }
+        finally
+        {
+            for ( String strRight : readDescriptorRights( ).keySet( ) )
+            {
+                setRightPluginName( strRight, strPluginName );
+            }
         }
     }
 
@@ -101,6 +156,45 @@ public class GalleryImageRightsTest extends LuteceTestCase
         }
 
         return rights;
+    }
+
+    private static String readDescriptorPluginName( ) throws Exception
+    {
+        return DocumentBuilderFactory.newInstance( ).newDocumentBuilder( ).parse( new File( DESCRIPTOR ) ).getDocumentElement( )
+                .getElementsByTagName( "name" ).item( 0 ).getTextContent( ).trim( );
+    }
+
+    private static String readChangeset( String strFile, String strChangeset ) throws Exception
+    {
+        String strScript = new String( Files.readAllBytes( Paths.get( strFile ) ), StandardCharsets.UTF_8 );
+        Matcher matcher = Pattern.compile( "-- changeset " + Pattern.quote( strChangeset ) + "\\b[^\\n]*\\n(.*?)(?=\\n-- changeset |\\z)", Pattern.DOTALL )
+                .matcher( strScript );
+        assertTrue( "changeset " + strChangeset + " in " + strFile, matcher.find( ) );
+        return matcher.group( 1 ).replaceAll( "(?m)^--.*$", "" ).trim( );
+    }
+
+    private static void execute( String strSql )
+    {
+        for ( String strStatement : strSql.split( ";" ) )
+        {
+            if ( !strStatement.isBlank( ) )
+            {
+                try ( DAOUtil daoUtil = new DAOUtil( strStatement.trim( ) ) )
+                {
+                    daoUtil.executeUpdate( );
+                }
+            }
+        }
+    }
+
+    private static void setRightPluginName( String strRight, String strPluginName )
+    {
+        try ( DAOUtil daoUtil = new DAOUtil( "UPDATE core_admin_right SET plugin_name = ? WHERE id_right = ?" ) )
+        {
+            daoUtil.setString( 1, strPluginName );
+            daoUtil.setString( 2, strRight );
+            daoUtil.executeUpdate( );
+        }
     }
 
     private static String text( Element element, String strTag )

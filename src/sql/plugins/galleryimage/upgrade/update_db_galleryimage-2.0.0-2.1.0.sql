@@ -31,3 +31,12 @@ WHERE origin IS NULL AND id_file IN ( SELECT id_file FROM galleryimage_image );
 --
 UPDATE galleryimage_image SET file_origin = ( SELECT f.origin FROM core_file f WHERE f.id_file = galleryimage_image.id_file )
 WHERE file_origin IS NULL;
+
+-- changeset galleryimage:update_db_galleryimage-2.0.0-2.1.0.sql-right-plugin-name
+-- preconditions onFail:MARK_RAN onError:WARN
+--
+-- The admin right was installed with the artifact name (plugin-galleryimage) instead of the plugin name : the back office
+-- menu hides the features of the plugins that are not deployed (LUT-36134), the feature disappeared from it. Data
+-- correction only : no right is given here.
+--
+UPDATE core_admin_right SET plugin_name = 'galleryimage' WHERE id_right = 'GALLERY_IMAGE_MANAGEMENT' AND plugin_name = 'plugin-galleryimage';
