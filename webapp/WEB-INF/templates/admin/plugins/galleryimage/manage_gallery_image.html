@@ -33,7 +33,7 @@
 							<@td>
 								<@aButton href='jsp/admin/plugins/galleryimage/ManageGallery.jsp?view=modifyGalleryImage&id=${(config.idGallery)!}' buttonIcon='edit' size='sm' title='#i18n{galleryimage.manage_gallery_image.button_modify}' hideTitle=['all'] params={'aria-label': '#i18n{galleryimage.manage_gallery_image.button_modify} ' + ((config.label)!'')} />
 								<@aButton href='jsp/admin/plugins/galleryimage/ManageGallery.jsp?view=listImagesGallery&id=${(config.idGallery)!}' buttonIcon='image' size='sm' title='#i18n{galleryimage.manage_gallery_image.button_choose_image}' hideTitle=['all'] params={'aria-label': '#i18n{galleryimage.manage_gallery_image.button_choose_image} ' + ((config.label)!'')} />
-								<@aButton href='jsp/admin/plugins/galleryimage/ManageGallery.jsp?action=deleteGalleryImage&id=${(config.idGallery)!}&_csrftoken=${(delete_gallery_token)!}' buttonIcon='trash' size='sm' title='#i18n{galleryimage.manage_gallery_image.button_delete}' hideTitle=['all'] color='danger' params={'aria-label': '#i18n{galleryimage.manage_gallery_image.button_delete} ' + ((config.label)!'')} />
+								<@tform method='post' action='jsp/admin/plugins/galleryimage/ManageGallery.jsp' class='d-inline'><@input type='hidden' name='action' value='deleteGalleryImage' /><@input type='hidden' name='id' value='${(config.idGallery)!}' /><@input type='hidden' name='_csrftoken' value='${(delete_gallery_token)!}' /><@button type='submit' buttonIcon='trash' size='sm' title='#i18n{galleryimage.manage_gallery_image.button_delete}' hideTitle=['all'] color='danger' params={'aria-label': '#i18n{galleryimage.manage_gallery_image.button_delete} ' + ((config.label)!'')} /></@tform>
 							</@td>
 						</@tr>
 						</#list>
