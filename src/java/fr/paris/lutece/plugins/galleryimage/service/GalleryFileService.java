@@ -42,7 +42,8 @@ import fr.paris.lutece.portal.business.file.File;
 import fr.paris.lutece.portal.service.file.FileService;
 import fr.paris.lutece.portal.service.file.FileServiceException;
 import fr.paris.lutece.portal.service.file.implementation.DefaultFileStoreServiceProviderProducer;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.service.util.AppPropertiesService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -58,6 +59,7 @@ import jakarta.inject.Inject;
 @ApplicationScoped
 public class GalleryFileService
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** Name of the file store provider of the new images; empty: the default provider of lutece-core */
     public static final String PROPERTY_FILE_STORE_PROVIDER = "galleryimage.fileStoreProvider";
 
@@ -76,7 +78,7 @@ public class GalleryFileService
         if ( DefaultFileStoreServiceProviderProducer.PUBLIC_IMAGE_PROVIDER_NAME.equals( strName ) )
         {
             // the files of that provider are served without any check: the images of a gallery never go there
-            AppLogService.error( "{}={} is refused, the images of a gallery are not public images: the default provider is used",
+            LOGGER.error( "{}={} is refused, the images of a gallery are not public images: the default provider is used",
                     PROPERTY_FILE_STORE_PROVIDER, strName );
             strName = null;
         }
@@ -129,7 +131,7 @@ public class GalleryFileService
         }
         catch( FileServiceException | RuntimeException e )
         {
-            AppLogService.error( "Gallery image {}: unable to read the file {} with the provider {}", image.getIdImage( ), image.getIdFile( ),
+            LOGGER.error( "Gallery image {}: unable to read the file {} with the provider {}", image.getIdImage( ), image.getIdFile( ),
                     getProviderName( image ), e );
 
             return null;

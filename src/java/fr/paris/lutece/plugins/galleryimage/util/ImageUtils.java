@@ -51,7 +51,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.imgscalr.Scalr;
 
 import fr.paris.lutece.portal.service.image.ImageResource;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 import java.awt.Graphics;
 import java.awt.Image;
@@ -72,6 +73,7 @@ import javax.imageio.stream.ImageInputStream;
  */
 public final class ImageUtils
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
     /** Parameter JPG */
     private static final String PARAMETER_JPG = "jpg";
 
@@ -105,7 +107,7 @@ public final class ImageUtils
         }
         catch( Exception e )
         {
-            AppLogService.error( "ImageUtils:getImageOutputStream( ): {} ", e.getMessage( ), e );
+            LOGGER.error( "ImageUtils:getImageOutputStream( )", e );
         }
     	return outputStream;
     }
@@ -251,7 +253,7 @@ public final class ImageUtils
         catch( Exception e )
         {
             safeState = false;
-            AppLogService.error( "Error during Image file processing ! {}", e.getMessage( ), e );
+            LOGGER.error( "Error during Image file processing", e );
         }
 
         return safeState;

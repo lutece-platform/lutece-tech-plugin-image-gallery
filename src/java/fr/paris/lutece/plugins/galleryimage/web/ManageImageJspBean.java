@@ -58,7 +58,8 @@ import fr.paris.lutece.portal.service.rbac.RBACService;
 import fr.paris.lutece.portal.service.security.SecurityTokenService;
 import fr.paris.lutece.portal.service.template.AppTemplateService;
 import fr.paris.lutece.portal.service.upload.MultipartItem;
-import fr.paris.lutece.portal.service.util.AppLogService;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import fr.paris.lutece.portal.util.mvc.admin.MVCAdminJspBean;
 import fr.paris.lutece.portal.util.mvc.utils.MVCUtils;
 import fr.paris.lutece.portal.util.mvc.admin.annotations.Controller;
@@ -78,6 +79,7 @@ import jakarta.servlet.http.HttpServletRequest;
 @Controller( controllerJsp = "ManageImage.jsp", controllerPath = "jsp/admin/plugins/galleryimage/", right = ManageGalleryJspBean.RIGHT_GALLERY_IMAGE_MANAGEMENT, securityTokenEnabled = true )
 public class ManageImageJspBean extends MVCAdminJspBean
 {
+    private static final Logger LOGGER = LogManager.getLogger( );
 
     public static final String RIGHT_GALLERY_IMAGE_MANAGEMENT = "GALLERY_IMAGE_MANAGEMENT";
     
@@ -242,7 +244,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
         }
         catch( FileServiceException | IOException e )
         {
-        	AppLogService.error( e );
+        	LOGGER.error( "A gallery image cannot be created", e );
         }
         return image;
     }
@@ -458,7 +460,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
         	}
         	catch( FileServiceException | IOException e )
             {
-            	AppLogService.error( e );
+            	LOGGER.error( "The file of the gallery image {} cannot be replaced", image.getIdImage( ), e );
             }
         }
             
@@ -513,7 +515,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
             }
             catch( FileServiceException | RuntimeException e )
             {
-            	AppLogService.error( e );
+            	LOGGER.error( "The file of the gallery image {} cannot be deleted", image.getIdImage( ), e );
             }
 
             GalleryImageHome.removeByImageId( image.getIdImage( ) );
