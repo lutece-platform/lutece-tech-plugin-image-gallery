@@ -87,9 +87,10 @@ public class GalleryImageTemplatesRenderTest extends LuteceTestCase
     @Test
     public void testMacroWritesItsArgumentsAsJavaScriptStrings( )
     {
-        String strTemplate = "<#include \"/commons_gallery_image.html\" /><@galleryImage codeGallery=code inputName='attribute1' idFileSelected=idFile />";
+        String strTemplate = "<#include \"/commons_gallery_image.html\" /><@galleryImage codeGallery=galleryCode inputName='attribute1' idFileSelected=idFile />";
         Map<String, Object> model = new HashMap<>( );
-        model.put( "code", CODE_GALLERY );
+        // not "code": a macro of the admin theme has this name
+        model.put( "galleryCode", CODE_GALLERY );
         model.put( "idFile", 12345 );
 
         String strHtml = AppTemplateService.getTemplateFromStringFtl( strTemplate, Locale.FRENCH, model ).getHtml( );
