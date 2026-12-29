@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.galleryimage.web;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.List;
@@ -185,7 +186,12 @@ public class ManageImageJspBean extends MVCAdminJspBean
             return redirect( request, AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_SAFE_IMAGE, AdminMessage.TYPE_ERROR ) );
         }
         
-        Image image = createImage( request, fileItem );       
+        Image image = createImage( request, fileItem );
+
+        if ( image == null )
+        {
+            return redirect( request, AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_SAFE_IMAGE, AdminMessage.TYPE_ERROR ) );
+        }
 
         if( image.getIdGallery( ) > 0 )
         {
@@ -225,7 +231,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
      * 
      * @param request
      * @param fileItem
-     * @return image object
+     * @return image object, null if it could not be created
      */
     private Image createImage( HttpServletRequest request, MultipartItem fileItem )
     {
@@ -244,7 +250,9 @@ public class ManageImageJspBean extends MVCAdminJspBean
         }
         catch( FileServiceException | IOException e )
         {
-        	LOGGER.error( "A gallery image cannot be created", e );
+        	// without the name of the file, which the user chose
+        	LOGGER.error( "The image added to the gallery {} cannot be created", image.getIdGallery( ), RepeatedErrorLog.withoutMessages( e ) );
+        	return null;
         }
         return image;
     }
@@ -257,7 +265,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
      * @param strImageWidth
      * @return ByteArrayOutputStream object
      */
-    private ByteArrayOutputStream getImageOutputStream( byte[ ] fileImage, String strImageCroppable, String strImageWidth )
+    private ByteArrayOutputStream getImageOutputStream( byte[ ] fileImage, String strImageCroppable, String strImageWidth ) throws IOException
     {
     	if ( isValidCroppingActionPerformed( strImageCroppable, strImageWidth ) )
         {
@@ -391,10 +399,15 @@ public class ManageImageJspBean extends MVCAdminJspBean
         
         if ( fileItem != null && fileItem.getSize( ) > 0 && !ImageUtils.safeImage( fileItem.get( ) ) )
         {
-            return AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_SAFE_IMAGE, AdminMessage.TYPE_ERROR );
+            return redirect( request, AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_SAFE_IMAGE, AdminMessage.TYPE_ERROR ) );
         }
         
         Image image = updateImage( request, fileItem, storedImage );
+
+        if( image == null )
+        {
+            return redirect( request, AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_SAFE_IMAGE, AdminMessage.TYPE_ERROR ) );
+        }
 
         if( image.getIdGallery( ) > 0 )
         {
@@ -460,7 +473,8 @@ public class ManageImageJspBean extends MVCAdminJspBean
         	}
         	catch( FileServiceException | IOException e )
             {
-            	LOGGER.error( "The file of the gallery image {} cannot be replaced", image.getIdImage( ), e );
+            	LOGGER.error( "The file of the gallery image {} cannot be replaced", image.getIdImage( ), RepeatedErrorLog.withoutMessages( e ) );
+            	return null;
             }
         }
             

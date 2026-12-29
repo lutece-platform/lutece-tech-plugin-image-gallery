@@ -92,24 +92,54 @@ public final class ImageUtils
      * @param strImageWidth 
      *           image width
      * @return image outputStream
+     * @throws IOException
+     *             if the file is not an image that can be read
      */
-    public static ByteArrayOutputStream getImageOutputStream( byte[ ] fileImage, String strImageWidth )
+    public static ByteArrayOutputStream getImageOutputStream( byte[ ] fileImage, String strImageWidth ) throws IOException
     {
     	ByteArrayOutputStream outputStream = new ByteArrayOutputStream( );
     	try( ByteArrayInputStream inputStream = new ByteArrayInputStream( fileImage ) )
         {
             BufferedImage image = ImageIO.read( inputStream );
+            if( image == null )
+            {
+                throw new IOException( "The file is not a readable image" );
+            }
             if( strImageWidth != null )
             {
             	image = Scalr.resize( image, Scalr.Mode.FIT_TO_WIDTH, Integer.parseInt( strImageWidth ) );
             }
-            ImageIO.write( image, PARAMETER_JPG, outputStream );            
+            if( !ImageIO.write( withoutTransparency( image ), PARAMETER_JPG, outputStream ) )
+            {
+                throw new IOException( "The image cannot be written in the format " + PARAMETER_JPG );
+            }
         }
-        catch( Exception e )
+        catch( IllegalArgumentException e )
         {
-            LOGGER.error( "ImageUtils:getImageOutputStream( )", e );
+            throw new IOException( "The image cannot be resized", e );
         }
     	return outputStream;
+    }
+
+    /**
+     * The JPG format has no transparency: an image that has some is drawn on a white background, otherwise nothing would be written
+     * 
+     * @param image
+     *           the image
+     * @return the image, without transparency
+     */
+    private static BufferedImage withoutTransparency( BufferedImage image )
+    {
+        if( !image.getColorModel( ).hasAlpha( ) )
+        {
+            return image;
+        }
+
+        BufferedImage opaqueImage = new BufferedImage( image.getWidth( ), image.getHeight( ), BufferedImage.TYPE_INT_RGB );
+        Graphics graphics = opaqueImage.getGraphics( );
+        graphics.drawImage( image, 0, 0, java.awt.Color.WHITE, null );
+        graphics.dispose( );
+        return opaqueImage;
     }
 
     /**

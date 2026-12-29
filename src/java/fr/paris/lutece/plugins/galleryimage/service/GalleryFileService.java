@@ -33,6 +33,7 @@
  */
 package fr.paris.lutece.plugins.galleryimage.service;
 
+import fr.paris.lutece.portal.service.util.RepeatedErrorLog;
 import java.util.Base64;
 
 import org.apache.commons.lang3.StringUtils;
@@ -60,6 +61,7 @@ import jakarta.inject.Inject;
 public class GalleryFileService
 {
     private static final Logger LOGGER = LogManager.getLogger( );
+    private static final RepeatedErrorLog LOAD_ERRORS = new RepeatedErrorLog( LOGGER );
     /** Name of the file store provider of the new images; empty: the default provider of lutece-core */
     public static final String PROPERTY_FILE_STORE_PROVIDER = "galleryimage.fileStoreProvider";
 
@@ -131,8 +133,8 @@ public class GalleryFileService
         }
         catch( FileServiceException | RuntimeException e )
         {
-            LOGGER.error( "Gallery image {}: unable to read the file {} with the provider {}", image.getIdImage( ), image.getIdFile( ),
-                    getProviderName( image ), e );
+            LOAD_ERRORS.error( "load." + image.getIdImage( ), "Gallery image " + image.getIdImage( ) + ": unable to read the file " + image.getIdFile( ) + " with the provider "
+                    + getProviderName( image ), e );
 
             return null;
         }
