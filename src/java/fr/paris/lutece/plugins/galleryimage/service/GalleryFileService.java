@@ -133,7 +133,7 @@ public class GalleryFileService
         }
         catch( FileServiceException | RuntimeException e )
         {
-            LOAD_ERRORS.error( "load." + image.getIdImage( ), "Gallery image " + image.getIdImage( ) + ": unable to read the file " + image.getIdFile( ) + " with the provider "
+            LOAD_ERRORS.error( "load." + getProviderName( image ), "Gallery image " + image.getIdImage( ) + ": unable to read the file " + image.getIdFile( ) + " with the provider "
                     + getProviderName( image ), e );
 
             return null;

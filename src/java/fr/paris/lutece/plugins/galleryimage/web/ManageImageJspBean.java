@@ -114,6 +114,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
     
     // PROPERTIES
     private static final String PROPERTY_ERROR_SAFE_IMAGE = "galleryimage.error.file_not_safe";
+    private static final String PROPERTY_ERROR_IMAGE_NOT_SAVED = "galleryimage.error.image_not_saved";
     private static final String PROPERTY_ERROR_MISSING_IMAGE = "galleryimage.error.file_missing";
     private static final String PROPERTY_ERROR_UNAUTHORIZED = "galleryimage.rbac.error.unauthorized";
     
@@ -190,7 +191,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
 
         if ( image == null )
         {
-            return redirect( request, AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_SAFE_IMAGE, AdminMessage.TYPE_ERROR ) );
+            return redirect( request, AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_IMAGE_NOT_SAVED, AdminMessage.TYPE_ERROR ) );
         }
 
         if( image.getIdGallery( ) > 0 )
@@ -406,7 +407,7 @@ public class ManageImageJspBean extends MVCAdminJspBean
 
         if( image == null )
         {
-            return redirect( request, AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_SAFE_IMAGE, AdminMessage.TYPE_ERROR ) );
+            return redirect( request, AdminMessageService.getMessageUrl( request, PROPERTY_ERROR_IMAGE_NOT_SAVED, AdminMessage.TYPE_ERROR ) );
         }
 
         if( image.getIdGallery( ) > 0 )
