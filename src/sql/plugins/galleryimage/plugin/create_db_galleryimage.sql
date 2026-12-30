@@ -1,4 +1,5 @@
 -- liquibase formatted sql
+-- The changeset create_db_galleryimage-rev1.sql was removed: its id must never be reused in this file
 -- changeset galleryimage:create_db_galleryimage.sql
 -- preconditions onFail:MARK_RAN onError:WARN
 --
@@ -18,6 +19,7 @@ CREATE TABLE galleryimage_gallery (
 
 --
 -- Structure for table galleryimage_image
+-- file_origin: name of the file store provider that holds the file of the image
 --
 DROP TABLE IF EXISTS galleryimage_image;
 CREATE TABLE galleryimage_image (
@@ -26,6 +28,7 @@ CREATE TABLE galleryimage_image (
 	description LONG VARCHAR NOT NULL,
 	id_file INT NOT NULL,
 	id_gallery INT NOT NULL,
+	file_origin VARCHAR(255) DEFAULT NULL,
 	PRIMARY KEY (id_image)
 );
 
@@ -39,11 +42,3 @@ CREATE TABLE galleryimage_gallery_image (
 	id_image INT NOT NULL,
 	PRIMARY KEY (id_gallery_image)
 );
-
--- changeset galleryimage:create_db_galleryimage-rev1.sql
--- preconditions onFail:MARK_RAN onError:WARN
--- precondition-sql-check expectedResult:0 SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = database() AND table_name = 'galleryimage_image' AND column_name = 'file_origin'
---
--- Name of the file store provider that holds the file of the image
---
-ALTER TABLE galleryimage_image ADD COLUMN file_origin VARCHAR(255) DEFAULT NULL;
