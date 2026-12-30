@@ -63,8 +63,8 @@ public class GalleryImageRightsTest extends LuteceTestCase
 {
     private static final String DESCRIPTOR = "webapp/WEB-INF/plugins/galleryimage.xml";
     private static final int ID_ADMIN = 1;
-    private static final String UPGRADE_SCRIPT = "src/sql/plugins/galleryimage/upgrade/update_db_galleryimage-2.0.0-2.1.0.sql";
-    private static final String CHANGESET_RIGHT_PLUGIN_NAME = "galleryimage:update_db_galleryimage-2.0.0-2.1.0.sql-right-plugin-name";
+    private static final String UPGRADE_SCRIPT = "src/sql/plugins/galleryimage/upgrade/update_db_galleryimage-2.1.0-2.1.1.sql";
+    private static final String CHANGESET_RIGHT_PLUGIN_NAME = "galleryimage:update_db_galleryimage-2.1.0-2.1.1.sql-right-plugin-name";
     private static final String FORMER_PLUGIN_NAME = "plugin-galleryimage";
 
     /**
